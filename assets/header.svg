@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 180" width="800" height="180" role="img" aria-label="">
+  <defs>
+    <linearGradient id="haze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f1d5cb" stop-opacity="0.65"/>
+      <stop offset="0.55" stop-color="#f6e6df" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#fffefc" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="crescent">
+      <rect width="800" height="180" fill="#fff"/>
+      <circle cx="687" cy="60" r="11" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="800" height="180" fill="url(#haze)"/>
+  <circle cx="680" cy="64" r="12" fill="#d8b9ae" mask="url(#crescent)"/>
+  <circle cx="628" cy="46" r="1.2" fill="#d9c8bd">
+    <animate attributeName="opacity" values="0.25;0.9;0.25" dur="5s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="652" cy="88" r="1" fill="#d9c8bd">
+    <animate attributeName="opacity" values="0.9;0.25;0.9" dur="6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="706" cy="96" r="1.2" fill="#d9c8bd">
+    <animate attributeName="opacity" values="0.3;0.8;0.3" dur="7s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="590" cy="72" r="0.9" fill="#d9c8bd" opacity="0.5"/>
+</svg>
