@@ -1,0 +1,63 @@
+name: Update sky
+
+on:
+  schedule:
+    - cron: "7 */3 * * *"
+  workflow_dispatch:
+  workflow_run:
+    workflows: ["Sign name"]
+    types: [completed]
+
+concurrency:
+  group: sky
+  cancel-in-progress: false
+
+jobs:
+  sky:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch last year of contributions
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LOGIN: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          FROM=$(date -u -d '364 days ago' +%Y-%m-%dT00:00:00Z)
+          TO=$(date -u +%Y-%m-%dT23:59:59Z)
+          gh api graphql \
+            -f query='query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){contributionsCollection(from:$from,to:$to){contributionCalendar{weeks{contributionDays{contributionCount}}}}}}' \
+            -f login="$LOGIN" -f from="$FROM" -f to="$TO" \
+            --jq '[.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[].contributionCount]' > counts.json
+          jq -e 'length >= 1' counts.json > /dev/null
+
+      - name: Generate sky
+        run: |
+          set -euo pipefail
+          mkdir -p sky
+          python3 scripts/gen_sky.py --counts counts.json --readme README.md --out sky/header.svg
+
+      - name: Publish to output branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git worktree add --orphan -b output ../out
+          cp sky/header.svg ../out/header.svg
+          cd ../out
+          git add header.svg
+          git commit -m "chore: update sky"
+          git push --force origin output
