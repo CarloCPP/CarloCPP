@@ -1,0 +1,56 @@
+name: Sign name
+
+on:
+  issues:
+    types: [opened]
+
+concurrency:
+  group: sign-name
+  cancel-in-progress: false
+
+jobs:
+  sign:
+    if: startsWith(github.event.issue.title, '留名')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      issues: write
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Update README
+        env:
+          SIGNER: ${{ github.event.issue.user.login }}
+        run: python3 scripts/sign_name.py "$SIGNER"
+
+      - name: Commit and push
+        env:
+          SIGNER: ${{ github.event.issue.user.login }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          if git diff --staged --quiet; then
+            echo "No changes to commit."
+          else
+            git commit -m "chore: sign @${SIGNER}"
+            git push
+          fi
+
+      - name: Reply and close
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          SIGNER: ${{ github.event.issue.user.login }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --body "多謝 @${SIGNER}，已經留名。"
+          gh issue close "$ISSUE_NUMBER" --reason completed

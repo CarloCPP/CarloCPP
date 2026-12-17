@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 40" width="140" height="40" role="img" aria-label="留名">
+  <rect x="0.5" y="0.5" width="139" height="39" rx="19.5" fill="none" stroke="#d9d2c8"/>
+  <circle cx="38" cy="20" r="2.5" fill="#d8a39a">
+    <animate attributeName="opacity" values="0.25;1;0.25" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+  <text x="80" y="25" text-anchor="middle" font-family="'PingFang HK','Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="14" letter-spacing="6" fill="#8a8178">留名</text>
+</svg>
